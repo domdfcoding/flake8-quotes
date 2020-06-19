@@ -1,4 +1,5 @@
 import optparse
+import re
 import sys
 import tokenize
 import warnings
@@ -340,15 +341,24 @@ class QuoteChecker(object):
                         'line': start_row,
                         'col': start_col,
                     }
+
+                if len(string_contents) < 1:
+                    yield {
+                            'message': 'Q000 Remove bad quotes',
+                            'line': start_row,
+                            'col': start_col,
+                            }
+
                 return
 
             # If not preferred type, only allow use to avoid escapes.
             if self.config['good_single'] not in string_contents:
-                yield {
-                    'message': 'Q000 ' + self.config['single_error_message'],
-                    'line': start_row,
-                    'col': start_col,
-                }
+                if not (len(string_contents) <= 1 and re.match(r"^'(?:.|\n|\t)?'$", unprefixed_string)):
+                    yield {
+                        'message': 'Q000 ' + self.config['single_error_message'],
+                        'line': start_row,
+                        'col': start_col,
+                    }
 
 
 class Token:
